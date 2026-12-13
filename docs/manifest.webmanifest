@@ -1,0 +1,17 @@
+{
+  "name": "Daily Brief",
+  "short_name": "Daily Brief",
+  "description": "A free daily money brief: your personal inflation rate and practical tips.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#0f6b5a",
+  "lang": "en-US",
+  "categories": ["finance", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

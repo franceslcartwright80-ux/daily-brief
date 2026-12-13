@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b5a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Brief">
+<title>Daily Brief: Your Money, Your Day</title>
+<meta name="claude:search" content="A free daily money brief for households. Enter your ZIP code and monthly spending to see your personal inflation rate using official November 2026 price data, then get one practical tip each for affordability, jobs, tariffs, debt, interest rates and protecting savings, formatted as a short text message. Michigan ZIP codes also see local programs. Similar to a personal inflation calculator plus a benefits and savings checklist. Prototype.">
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#1f2933;--mute:#5b6770;--line:#e1ddd3;--accent:#0f6b5a;--accent-ink:#fff;--bubble:#dff3e8;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--card:#1d2327;--ink:#eef1f3;--mute:#a3afb8;--line:#2e373d;--accent:#3fb59c;--accent-ink:#0b1210;--bubble:#1f3a31;--warn:#e0b050}}
+:root[data-theme="dark"]{--bg:#14181b;--card:#1d2327;--ink:#eef1f3;--mute:#a3afb8;--line:#2e373d;--accent:#3fb59c;--accent-ink:#0b1210;--bubble:#1f3a31;--warn:#e0b050}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:4px}
+input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+.row{display:grid;grid-template-columns:1.2fr 1fr 0.8fr;gap:8px;align-items:center;margin-bottom:8px}
+.row span{font-size:.95rem}
+.hd{color:var(--mute);font-size:.8rem;font-weight:600}
+.zip{max-width:160px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer;width:100%;margin-top:6px}
+button.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.big{font-size:2.4rem;font-weight:800;line-height:1.1}
+.tip{padding:10px 0;border-top:1px solid var(--line)}
+.tip:first-of-type{border-top:0}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.sms{background:var(--bubble);border-radius:16px 16px 16px 4px;padding:14px;white-space:pre-wrap;font-size:.95rem}
+.note{color:var(--mute);font-size:.85rem}
+.warn{color:var(--warn);font-size:.85rem}
+a{color:var(--accent)}
+.bar{height:8px;border-radius:4px;background:var(--accent);margin-top:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Daily Brief</h1>
+<p class="sub">Your money, your day. Six practical tips.</p>
+
+<section class="card" id="setup">
+<h2>1. Enter your estimates</h2>
+<label for="zip">ZIP code</label>
+<input id="zip" class="zip" inputmode="numeric" maxlength="5" placeholder="48201">
+<p class="note" id="pnote">Enter what your household spends each month. The starting rates use national BLS price indexes as estimates, not actual changes in your household bills. “Everything else” uses the overall index as a placeholder. Edit any rate to reflect your experience.</p>
+<div class="row hd"><span>Category</span><span>$ per month</span><span>% rise/yr</span></div>
+<div id="rows"></div>
+<button id="go">Build my brief</button>
+<button id="reset" type="button" class="alt">Clear my saved entries</button><p id="savedStatus" class="note" role="status"></p>
+</section>
+
+<section id="out" hidden>
+<div class="card" id="calcResult">
+<span class="tag">Your personal inflation</span>
+<div class="big" id="rate">–</div>
+<p id="driver" class="note"></p>
+<div id="bars"></div>
+</div>
+
+<div class="card">
+<h2>2. Today’s brief</h2>
+<div id="tips"></div>
+</div>
+
+<div class="card">
+<h2>3. Share your brief</h2>
+<div class="sms" id="sms"></div>
+<button id="copy" class="alt">Copy text</button>
+<p class="note">Copy and share only what you want to share. Daily Brief does not send texts.</p>
+</div>
+</section>
+
+<section class="card" id="calendarReminder"><h2>Daily reminder</h2><p class="note">Pick a time and add a repeating reminder to your phone’s calendar. Nothing is sent to us, and it works offline.</p><label for="rt">Time</label><input id="rt" type="time" value="08:00" style="max-width:160px"><button id="rem" class="alt">Add daily reminder</button></section>
+<section class="card" id="appReminder" hidden><h2>Daily notification</h2>
+<p class="note">Choose when you’d like a nudge. Android may deliver it a little later. No phone number is needed.</p>
+<label for="nt">Preferred time</label><input id="nt" type="time" value="08:00" style="max-width:160px">
+<button id="notifyOn" type="button" class="alt">Turn on daily notification</button>
+<button id="notifyOff" type="button" class="alt" hidden>Turn off daily notification</button>
+<p class="note" id="appReminderStatus" role="status"></p></section>
+<section class="card" id="webInstall"><h2>Keep it on your phone</h2><p class="note">No download needed. To put Daily Brief on your home screen: on iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome, tap the menu (three dots), then Add to Home screen or Install app.</p></section>
+
+<p class="warn">Information only, not financial, legal or tax advice. Price data: U.S. Bureau of Labor Statistics, November 2026. Tips rotate daily.</p>
+</main>
+<p class="note"><a href="privacy.html">Privacy</a> · <a href="handout.html">Printable handout</a> · <a href="https://www.bls.gov/news.release/archives/cpi_12102026.htm">Price data source</a> · For general education, not individualized financial advice.</p>
+<script>
+var CATS=[["Food","food",3.4],["Housing or rent","housing",3.7],["Utilities","util",5.2],["Transportation and gas","trans",5.5],["Health care","health",1.6],["Everything else","other",3.7]];
+var TIPS={
+afford:[
+ "Run the free benefit checker at usa.gov/benefit-finder. It compares over 1,000 programs, and many people never claim what they qualify for.",
+ "Check benefitscheckup.org for help with food, utilities and housing costs.",
+ "Compare the price per ounce on the three things you buy most. Store brands often win.",
+ "Ask 2 or 3 neighbors to split one bulk buy, like rice, diapers or paper goods.",
+ "Call your utility and ask about a payment plan or low-income rate program."],
+jobs:[
+ "Write down 3 skills an employer can verify, and ask a past boss for a one-line reference.",
+ "Look up one free or employer-paid training in your field. Apprenticeships pay while you learn.",
+ "Update your resume with one measurable result, such as customers served or sales made.",
+ "Tell 3 people today the kind of work you want. Many jobs are filled through someone you know.",
+ "Look for short-term or gig work to bridge a gap while you search for a permanent job."],
+tariff:[
+ "Imported goods may cost more. Compare one store-brand or locally made alternative this week.",
+ "Before buying electronics or appliances, check prices at two stores and wait for a sale.",
+ "Small business owner? Ask your supplier whether a domestic option exists, and get two quotes.",
+ "Buy repair, not replace: a fix often costs less than a new imported item.",
+ "Keep receipts for big purchases. Prices can move, and some stores will match a lower price."],
+debt:[
+ "Call one creditor and ask for a lower rate or a hardship plan. Write down the date and name.",
+ "Never pay upfront fees to a debt relief company. Free nonprofit credit counseling exists; look for NFCC members at nfcc.org.",
+ "List your debts. Pay the minimum on all, and put any extra toward one.",
+ "Check your credit report for errors. Dispute anything wrong in writing.",
+ "Cancel one subscription you don’t use. Even $10 a month adds up to $120 a year."],rates:["Shop your savings rate. Some banks pay very little. Move extra cash to an account that pays more, and confirm it is FDIC- or NCUA-insured at fdic.gov or ncua.gov.","Have a high-rate loan or credit card? Ask your lender for a lower rate, or look at refinancing if market rates have dropped since you borrowed. Compare the total cost, including fees, before you sign.","Variable-rate debt, like most credit cards, moves with interest rates. Paying it down first protects you the most.","Before you take any loan, compare the APR from at least three lenders, including a credit union.","When rates fall, loans can get cheaper but savings may pay less. Check your savings rate every few months."],save:["Build an emergency fund before you invest. Start with one week of expenses, then grow it to a few months.","Be wary of hype. When everyone says a stock or an AI company can’t lose, slow down.","Don’t put money you will need in the next few years into the stock market. Markets can swing sharply.","Spread your risk. Low-cost index funds in a retirement account are safer than betting on one company or trend.","Never invest because of a text, a social post or a “guaranteed return.” Check any advisor at investor.gov."]
+};
+var LABELS={afford:"Affordability",jobs:"Jobs",tariff:"Prices and tariffs",debt:"Debt",rates:"Interest rates",save:"Protect your savings"};
+var state={};
+function $(id){return document.getElementById(id)}
+function load(){try{var s=localStorage.getItem("dailybrief");if(s){var parsed=JSON.parse(s);if(parsed&&typeof parsed==="object")state=parsed}}catch(e){state={}}}
+function save(){try{localStorage.setItem("dailybrief",JSON.stringify(state))}catch(e){}}
+function buildRows(){
+ var h="";
+ CATS.forEach(function(c){
+  var sp=(state.spend&&Number.isFinite(state.spend[c[1]]))?state.spend[c[1]]:"";
+  var rt=(state.rate&&Number.isFinite(state.rate[c[1]]))?state.rate[c[1]]:c[2];
+  h+='<div class="row"><span>'+c[0]+'</span><input id="s_'+c[1]+'" inputmode="decimal" placeholder="0" value="'+sp+'" aria-label="'+c[0]+' dollars per month"><input id="r_'+c[1]+'" inputmode="decimal" value="'+rt+'" aria-label="'+c[0]+' percent rise per year"></div>';
+ });
+ $("rows").innerHTML=h;
+ if(state.zip)$("zip").value=state.zip;
+}
+function num(v){var n=parseFloat(v);return Number.isFinite(n)?n:0}
+function dayIndex(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+function pick(arr,off){return arr[(dayIndex()+off)%arr.length]}
+function build(){
+ var spend={},rate={},tot=0,wsum=0,list=[];
+ CATS.forEach(function(c){
+  var s=Math.max(0,num($("s_"+c[1]).value)),r=num($("r_"+c[1]).value);
+  spend[c[1]]=s;rate[c[1]]=r;tot+=s;wsum+=s*r;list.push({n:c[0],s:s,r:r,w:s*r});
+ });
+ var zip=$("zip").value.replace(/\D/g,"").slice(0,5);
+ var edited={};CATS.forEach(function(c){if(rate[c[1]]!==c[2])edited[c[1]]=rate[c[1]]});state={zip:zip,spend:spend,rate:edited};save();
+ if(tot<=0){$("out").hidden=true;alert2("Enter at least one monthly amount.");return}
+ var pr=wsum/tot;if(!Number.isFinite(pr)){$("out").hidden=true;alert2("Use smaller numbers for spending and rates.");return} var old=$("setup").querySelector(".warn");if(old)old.remove();
+ list.forEach(function(x){x.c=x.w/tot});
+ list.sort(function(a,b){return b.c-a.c});
+ var top=list.find(function(x){return x.s>0});
+ $("rate").textContent=pr.toFixed(1)+"% a year";
+ $("driver").textContent="Biggest driver: "+top.n.toLowerCase()+" ("+top.r+"% rise on $"+Math.round(top.s)+" a month). Based on your own entries.";
+ var mx=Math.max.apply(null,list.map(function(x){return Math.abs(x.c)}))||1,bh="";
+ list.forEach(function(x){if(x.s>0)bh+='<div class="note" style="margin-top:8px">'+x.n+': '+x.c.toFixed(2)+' pts</div><div class="bar" style="width:'+Math.max(3,Math.round(100*Math.abs(x.c)/mx))+'%"></div>'});
+ $("bars").innerHTML=bh;
+ renderBrief(zip,pr,top);
+}
+function renderBrief(zip,pr,top){
+ $("calcResult").hidden=!top;
+ var keys=["afford","jobs","tariff","debt","rates","save"],tips=[],i;
+ for(i=0;i<keys.length;i++)tips.push({k:keys[i],t:pick(TIPS[keys[i]],i)});
+ var local=(zip.slice(0,2)==="48");
+ if(local){tips[0].t+=" Michigan help: apply for food, health, cash, child care and utility help at michigan.gov/mibridges (help desk 844-799-9876), or call 211. Detroit-area housing help: the Detroit Housing Resource HelpLine, 866-313-2520.";tips[1].t+=" Michigan help: Michigan Works! offers job training and coaching (800-285-WORKS, michiganworks.org), and Detroit at Work centers help Detroit residents with jobs and training.";}
+ var th=top?'<div class="tip"><span class="tag">Inflation</span><br>Based on your entries, your estimated annual price change is '+pr.toFixed(1)+'%. The largest contribution is from '+top.n.toLowerCase()+'.</div>':"";
+ tips.forEach(function(x){th+='<div class="tip"><span class="tag">'+LABELS[x.k]+'</span><br>'+x.t+'</div>'});
+ $("tips").innerHTML=th;
+ var d=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"});
+ var sms="Daily Brief, "+d+"\n\n"+(top?"Your inflation: "+pr.toFixed(1)+"%/yr (top driver: "+top.n.toLowerCase()+").\n\n":"");
+ tips.forEach(function(x,n){sms+=(n+1)+") "+LABELS[x.k]+": "+x.t.split(". ")[0].replace(/\.$/,"")+".\n"});
+ 
+ if(local)sms+=String.fromCharCode(10)+"Local help: call 211 or visit michigan.gov/mibridges";$("sms").textContent=sms;
+ $("out").hidden=false;
+ $("out").scrollIntoView({behavior:"smooth"});
+}
+function alert2(m){var p=document.createElement("p");p.className="warn";p.textContent=m;var s=$("setup");var o=s.querySelector(".warn");if(o)o.remove();s.appendChild(p)}
+function copy(){
+ var t=$("sms").textContent;if(window.DailyBriefAndroid){window.DailyBriefAndroid.copyText(t);$("copy").textContent="Copied";return}
+ try{navigator.clipboard.writeText(t).then(function(){$("copy").textContent="Copied"}).catch(function(){sel()})}catch(e){sel()}
+ function sel(){var r=document.createRange();r.selectNodeContents($("sms"));var s=window.getSelection();s.removeAllRanges();s.addRange(r);$("copy").textContent="Text selected. Copy it."}
+}
+load();buildRows();
+function applyPrices(p){try{CATS.forEach(function(c){if(p.rates&&typeof p.rates[c[1]]==="number")c[2]=p.rates[c[1]]});var n=$("pnote");if(n&&p.period){n.textContent=n.textContent+" Data: "+p.period+" (BLS CPI-U, released "+p.released+")."}}catch(e){}}
+fetch("prices.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(p){var old=CATS.map(function(c){return c[2]});applyPrices(p);CATS.forEach(function(c,i){var el=$("r_"+c[1]);if(el&&el!==document.activeElement&&num(el.value)===old[i]&&!(state.rate&&Object.hasOwn(state.rate,c[1])))el.value=c[2]})}).catch(function(){});
+function ics(){var t=($("rt").value||"08:00").split(":");var d=new Date();var pad=function(n){return(n<10?"0":"")+n};var hm=t[0]+":"+t[1];if(hm<=pad(d.getHours())+":"+pad(d.getMinutes()))d.setDate(d.getDate()+1);var ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Daily Brief//EN","BEGIN:VEVENT","UID:dailybrief-"+Date.now()+"@dailybrief","DTSTAMP:"+ds+"T000000Z","DTSTART:"+ds+"T"+t[0]+t[1]+"00","DURATION:PT10M","RRULE:FREQ=DAILY","SUMMARY:Open my Daily Brief","DESCRIPTION:Check today\u2019s money tips and your personal inflation rate.","BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Daily Brief","END:VALARM","END:VEVENT","END:VCALENDAR"];var data=L.join(String.fromCharCode(13,10))+"\r\n";var b=new Blob([data],{type:"text/calendar"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="daily-brief-reminder.ics";document.body.appendChild(a);a.click();a.remove()}
+$("rem").addEventListener("click",ics);
+window.refreshDailyReminder=function(){
+ var bridge=window.DailyBriefAndroid;if(!bridge||!bridge.getReminder)return;
+ var v=JSON.parse(bridge.getReminder());
+ if(document.activeElement!==$("nt"))$("nt").value=v.time;
+ $("notifyOff").hidden=!v.enabled;
+ $("notifyOn").textContent=v.enabled?"Update daily notification":"Turn on daily notification";
+ $("appReminderStatus").textContent=v.enabled?(v.allowed?"Daily notifications on.":"Notifications are blocked in Android Settings."):"Daily notifications off.";
+};
+if(window.DailyBriefAndroid&&window.DailyBriefAndroid.getReminder){
+ $("appReminder").hidden=false;$("calendarReminder").hidden=true;$("webInstall").hidden=true;
+ $("notifyOn").addEventListener("click",function(){window.DailyBriefAndroid.setReminder($("nt").value)});
+ $("notifyOff").addEventListener("click",function(){window.DailyBriefAndroid.disableReminder()});
+ window.refreshDailyReminder();
+ if(new URLSearchParams(location.search).get("daily")==="1"){
+  if(state.spend&&Object.values(state.spend).some(function(n){return Number.isFinite(n)&&n>0}))build();
+  else renderBrief(typeof state.zip==="string"?state.zip:"",null,null);
+ }
+}
+if(!window.DailyBriefAndroid&&"serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+$("go").addEventListener("click",build);
+$("reset").addEventListener("click",function(){state={};try{localStorage.removeItem("dailybrief")}catch(e){}$("zip").value="";buildRows();$("out").hidden=true;var old=$("setup").querySelector(".warn");if(old)old.remove();$("savedStatus").textContent="Your saved entries were cleared.";});
+$("copy").addEventListener("click",copy);
+</script>
+</body>
+</html>

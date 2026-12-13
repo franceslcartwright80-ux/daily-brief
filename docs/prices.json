@@ -1,0 +1,15 @@
+{
+  "period": "12 months ending November 2026",
+  "released": "Dec. 10, 2026",
+  "next_release": "Jan. 13, 2027",
+  "source": "BLS CPI-U, national 12-month changes (food, shelter, fuels and utilities, transportation, medical care); all items is a proxy for everything else.",
+  "rates": {
+    "food": 3.4,
+    "housing": 3.7,
+    "util": 5.2,
+    "trans": 5.5,
+    "health": 1.6,
+    "other": 3.7
+  },
+  "source_url": "https://www.bls.gov/news.release/archives/cpi_12102026.htm"
+}
