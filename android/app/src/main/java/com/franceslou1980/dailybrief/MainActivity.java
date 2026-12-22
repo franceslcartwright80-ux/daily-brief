@@ -5,6 +5,7 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.provider.Settings;
+import android.provider.CalendarContract;
 import org.json.JSONObject;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -133,6 +134,20 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> { BriefReminder.disable(MainActivity.this); refreshReminder(); });
         }
 
+        @JavascriptInterface public void addBillReminder(long when) {
+            if (when <= System.currentTimeMillis()) return;
+            runOnUiThread(() -> {
+                Intent event = new Intent(Intent.ACTION_INSERT)
+                    .setData(CalendarContract.Events.CONTENT_URI)
+                    .putExtra(CalendarContract.Events.TITLE, "Review a bill in Daily Brief")
+                    .putExtra(CalendarContract.Events.DESCRIPTION, "Open Daily Brief to review your upcoming bill. Set an alert in your calendar before saving.")
+                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, when)
+                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, when + 600000L);
+                try { startActivity(event); }
+                catch (ActivityNotFoundException ignored) { toast("No calendar app is available. Use your daily notification to review upcoming bills."); }
+            });
+        }
+
         @JavascriptInterface public void copyText(String text) {
             if (text == null || text.length() > 5000) return;
             runOnUiThread(() -> {
@@ -158,3 +173,4 @@ public final class MainActivity extends Activity {
         super.onDestroy();
     }
 }
+

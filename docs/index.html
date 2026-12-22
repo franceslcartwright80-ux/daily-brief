@@ -42,21 +42,53 @@ a{color:var(--accent)}
 .bar{height:8px;border-radius:4px;background:var(--accent);margin-top:4px}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="daily.css">
 </head>
 <body>
 <main>
 <h1>Daily Brief</h1>
-<p class="sub">Your money, your day. Six practical tips.</p>
+<p class="sub">Your money, your day.</p>
+<section class="welcome" aria-labelledby="welcomeGreeting">
+<span class="section-kicker">One minute to plan your money today.</span>
+<h2 id="welcomeGreeting">Good morning. Let’s make today a little easier.</h2>
+<p>See what’s coming due, plan what’s left, and take one small step with your money.</p>
+<p class="note" id="plannerStorage" role="status">Your entries stay on this device. No account or bank connection needed.</p>
+</section>
+<nav class="quick-nav" aria-label="Daily Brief features"><a href="#payday">My money</a><a href="#bills">Bills</a><a href="#dailyTask">Today’s task</a><a href="#savings">Savings</a><a href="#help">Find help</a><a href="#setup">Inflation</a></nav>
+<section class="card" id="payday" aria-labelledby="paydayTitle">
+<h2 id="paydayTitle">What’s left until payday?</h2>
+<p>Plan through your next payday, benefits payment, or other income date.</p>
+<form id="paydayForm"><div class="fields">
+<div><label for="availableMoney">Money available now ($)</label><input id="availableMoney" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" required aria-describedby="availableNote"></div>
+<div><label for="incomeKind">Next income</label><select id="incomeKind"><option>Payday</option><option>Benefits</option><option>Other income</option></select></div>
+<div><label for="incomeDate">Next income date</label><input id="incomeDate" type="date" required></div>
+<div><label for="essentialMoney">Essentials until then ($)</label><input id="essentialMoney" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" value="0" required></div>
+</div><p class="note" id="availableNote">Enter money you can use now, excluding money you want to keep set aside. Essentials cover planned groceries, transportation, and other costs you have not entered as bills.</p><button>Update my plan</button></form>
+<p class="status note" id="paydayStatus" role="status"></p>
+<div class="summary-box" id="paydayResult" hidden aria-live="polite"><div class="big" id="paydayAmount"></div><p id="paydaySummary"></p><dl class="money-breakdown" id="paydayBreakdown"></dl><p class="note" id="paydayCaution"></p></div>
+</section>
+<section class="card" id="bills" aria-labelledby="billsTitle">
+<h2 id="billsTitle">Bills coming up</h2><p id="billSummary" class="note"></p><div id="billList"></div>
+<h3>Add or edit a bill</h3><form id="billForm"><div class="fields"><div class="wide"><label for="billName">Bill name</label><input id="billName" maxlength="80" autocomplete="off" placeholder="For example, electric bill" required></div><div><label for="billAmount">Amount ($)</label><input id="billAmount" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal" required></div><div><label for="billDate">Due date</label><input id="billDate" type="date" required></div></div><p class="note">Each bill covers one due date. Add the next occurrence when needed. Paid bills leave the estimate; update your available money after paying them.</p><button id="saveBill">Add bill</button><button id="cancelBillEdit" type="button" class="alt" hidden>Cancel edit</button></form><p id="billStatus" class="status note" role="status"></p><button id="undoBill" class="alt" type="button" hidden>Undo last bill removal</button>
+<section id="billReminder" class="summary-box" hidden><h3>Choose a bill reminder</h3><p id="reminderFor"></p><form id="billReminderForm"><div class="fields"><div><label for="reminderDate">Reminder date</label><input id="reminderDate" type="date" required></div><div><label for="reminderTime">Reminder time</label><input id="reminderTime" type="time" value="08:00" required></div></div><p class="note">Creates a calendar reminder titled “Review a bill in Daily Brief.” Bill names and amounts are not included. Save it in your calendar; if your calendar syncs, its provider handles the event. Calendar alerts depend on your settings.</p><button>Create calendar reminder</button><button id="closeBillReminder" type="button" class="alt">Close reminder</button></form><p id="reminderStatus" class="status note" role="status"></p></section>
+</section>
+<section class="card" id="dailyTask" aria-labelledby="taskTitle"><h2 id="taskTitle">Today’s money task</h2><label for="taskFocus">What matters to you today?</label><select id="taskFocus"><option value="groceries">Groceries</option><option value="utilities">Utilities</option><option value="debt">Debt</option><option value="saving">Saving</option></select><p id="moneyTask"></p><button type="button" id="taskDone" aria-pressed="false">Mark today’s task done</button><p id="taskStatus" class="status note" role="status"></p></section>
+<section class="card" id="savings" aria-labelledby="savingsTitle"><h2 id="savingsTitle">I saved today</h2><div class="summary-box"><span class="section-kicker">Your weekly progress</span><div id="weekSavings" class="big">$0.00</div><p id="savingsRange" class="note"></p></div><form id="savingForm"><div class="fields"><div><label for="savingAmount">Amount actually saved ($)</label><input id="savingAmount" type="number" min="0.01" max="100000000" step="0.01" inputmode="decimal" required></div><div><label for="savingDate">Date saved</label><input id="savingDate" type="date" required></div><div class="wide"><label for="savingNote">Note (optional)</label><input id="savingNote" maxlength="100" placeholder="For example, set aside for emergencies"></div></div><p class="note">Record money you actually kept or set aside, once per saving. This log does not move money or change your payday estimate.</p><button>Record my savings</button></form><p id="savingStatus" class="status note" role="status"></p><div id="savingsList"></div></section>
+<section class="card" id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">Help near me</h2><p>Find food assistance, utility help, and free or reduced-cost community resources.</p><form id="helpForm"><label for="helpZip">U.S. ZIP code</label><input id="helpZip" class="zip" inputmode="numeric" pattern="[0-9]{5}" minlength="5" maxlength="5" required><button>Find resources for my ZIP</button></form><p id="helpStatus" class="status note" role="status"></p><p id="helpLocation"></p><button id="copyHelpZip" type="button" class="alt" hidden>Copy my ZIP for the search</button>
+<div id="helpLinks" hidden><p class="note">Open a directory and enter your ZIP in its search. Nothing is sent automatically. These links open the provider’s website and require internet access.</p><article class="record"><a class="resource-link" href="https://www.feedingamerica.org/find-your-local-foodbank">Find food: Feeding America</a><p class="note">Search by ZIP to find your local food bank and ask about nearby food distributions.</p></article><article class="record"><a class="resource-link" href="https://211.org/about-us/your-local-211">Find local utility and community help: 211</a><p class="note">Search by ZIP for your local 211 directory and ask about utility, housing, food, and community services. You can also dial 211.</p></article><article class="record"><a class="resource-link" href="https://www.usa.gov/help-with-energy-bills">Explore energy bill assistance: USAGov</a><p class="note">Find official information about LIHEAP and weatherization, then contact the program serving your area.</p></article><article class="record" id="michiganHelp" hidden><a class="resource-link" href="https://mi211.org/get-help">Michigan 211: search local services</a><p class="note">For Michigan ZIP codes, find food, utilities, transportation, housing, and other support.</p></article></div><p id="helpChecked" class="note"></p></section>
+<section class="card" id="testerFeedback"><h2>Help shape Daily Brief</h2><p>Which feature would make you open Daily Brief tomorrow?</p><form id="feedbackForm"><label for="feedbackChoice">Your choice</label><select id="feedbackChoice"><option>What’s left until payday?</option><option>Today’s money task</option><option>Bills coming up</option><option>I saved today</option><option>Help near me</option><option>Personal inflation and daily tips</option></select><button type="submit" class="alt">Prepare my feedback</button></form><a id="feedbackEmail" class="resource-link" hidden>Open feedback email draft</a><p id="feedbackStatus" class="status note" role="status"></p><p class="note">Android testers wanted: email <a href="mailto:franceslou1980@gmail.com?subject=Daily%20Brief%20testing">franceslou1980@gmail.com</a> to request access. Stay enrolled for at least 14 days and try the app during that time.</p></section>
+<details class="card"><summary>Manage my saved planner entries</summary><p class="note">Planner entries include income plans, bills, tasks, savings, and the help ZIP. Inflation calculator entries have their own clear button.</p><button id="clearPlanner" type="button" class="alt">Clear planner entries</button><div id="clearPlannerConfirm" hidden><p>Clear all planner entries on this device? This cannot be undone.</p><button id="confirmClearPlanner" type="button">Yes, clear planner entries</button><button id="cancelClearPlanner" type="button" class="alt">Keep my entries</button></div></details>
+
 
 <section class="card" id="setup">
-<h2>1. Enter your estimates</h2>
+<h2>Your personal inflation estimate</h2>
 <label for="zip">ZIP code</label>
 <input id="zip" class="zip" inputmode="numeric" maxlength="5" placeholder="48201">
 <p class="note" id="pnote">Enter what your household spends each month. The starting rates use national BLS price indexes as estimates, not actual changes in your household bills. “Everything else” uses the overall index as a placeholder. Edit any rate to reflect your experience.</p>
 <div class="row hd"><span>Category</span><span>$ per month</span><span>% rise/yr</span></div>
 <div id="rows"></div>
 <button id="go">Build my brief</button>
-<button id="reset" type="button" class="alt">Clear my saved entries</button><p id="savedStatus" class="note" role="status"></p>
+<button id="reset" type="button" class="alt">Clear inflation entries</button><p id="savedStatus" class="note" role="status"></p>
 </section>
 
 <section id="out" hidden>
@@ -68,12 +100,12 @@ a{color:var(--accent)}
 </div>
 
 <div class="card">
-<h2>2. Today’s brief</h2>
+<h2>Today’s brief</h2>
 <div id="tips"></div>
 </div>
 
 <div class="card">
-<h2>3. Share your brief</h2>
+<h2>Share your brief</h2>
 <div class="sms" id="sms"></div>
 <button id="copy" class="alt">Copy text</button>
 <p class="note">Copy and share only what you want to share. Daily Brief does not send texts.</p>
@@ -91,7 +123,7 @@ a{color:var(--accent)}
 
 <p class="warn">Information only, not financial, legal or tax advice. Price data: U.S. Bureau of Labor Statistics, November 2026. Tips rotate daily.</p>
 </main>
-<p class="note"><a href="privacy.html">Privacy</a> · <a href="handout.html">Printable handout</a> · <a href="https://www.bls.gov/news.release/archives/cpi_12102026.htm">Price data source</a> · For general education, not individualized financial advice.</p>
+<p class="note page-footer"><a href="privacy.html">Privacy</a> · <a href="handout.html">Printable handout</a> · <a href="https://www.bls.gov/news.release/archives/cpi_12102026.htm">Price data source</a> · For general education, not individualized financial advice.</p>
 <script>
 var CATS=[["Food","food",3.4],["Housing or rent","housing",3.7],["Utilities","util",5.2],["Transportation and gas","trans",5.5],["Health care","health",1.6],["Everything else","other",3.7]];
 var TIPS={
@@ -209,5 +241,7 @@ $("go").addEventListener("click",build);
 $("reset").addEventListener("click",function(){state={};try{localStorage.removeItem("dailybrief")}catch(e){}$("zip").value="";buildRows();$("out").hidden=true;var old=$("setup").querySelector(".warn");if(old)old.remove();$("savedStatus").textContent="Your saved entries were cleared.";});
 $("copy").addEventListener("click",copy);
 </script>
+<script src="daily.js"></script>
 </body>
 </html>
+

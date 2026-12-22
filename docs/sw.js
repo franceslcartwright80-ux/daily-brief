@@ -1,6 +1,6 @@
 const PREFIX = "franceslou-dailybrief-";
-const VERSION = PREFIX + "v3";
-const SHELL = ["./", "index.html", "prices.json", "privacy.html", "handout.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
+const VERSION = PREFIX + "v4";
+const SHELL = ["./", "index.html", "daily.css", "daily.js", "prices.json", "privacy.html", "handout.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== VERSION).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
@@ -18,3 +18,4 @@ self.addEventListener("fetch", e => {
     return (await cache.match(e.request)) || (e.request.mode === "navigate" ? (await cache.match("index.html")) : null) || fetch(e.request);
   })());
 });
+
